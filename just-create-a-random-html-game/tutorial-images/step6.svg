@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180">
+  <rect width="520" height="180" fill="#101d3a"/>
+  <rect x="12" y="12" width="496" height="156" rx="10" fill="#132751" stroke="#466db3"/>
+  <rect x="70" y="74" width="150" height="24" rx="10" fill="#2f4f89"/>
+  <rect x="70" y="74" width="112" height="24" rx="10" fill="#ff7b93"/>
+  <text x="72" y="52" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Overload meter</text>
+  <text x="262" y="90" fill="#d9e8ff" font-size="14" font-family="Trebuchet MS">ON: expires fill meter</text>
+  <text x="262" y="116" fill="#d9e8ff" font-size="14" font-family="Trebuchet MS">OFF: no overload loss</text>
+  <text x="30" y="34" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Toggle overload in Menu for easier practice</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180">
+  <rect width="520" height="180" fill="#101d3a"/>
+  <rect x="12" y="12" width="496" height="156" rx="10" fill="#132751" stroke="#466db3"/>
+  <circle cx="95" cy="90" r="24" fill="#101d3a" stroke="#74f2ce" stroke-width="5"/>
+  <circle cx="425" cy="90" r="24" fill="#101d3a" stroke="#ff7b93" stroke-width="5"/>
+  <circle cx="250" cy="90" r="14" fill="#74f2ce"/>
+  <path d="M265 90 L340 90" stroke="#e4f7ff" stroke-width="4"/>
+  <polygon points="340,90 326,83 326,97" fill="#e4f7ff"/>
+  <text x="30" y="34" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Match parcel color to portal color to score</text>
+</svg>

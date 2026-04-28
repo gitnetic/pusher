@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180">
+  <rect width="520" height="180" fill="#101d3a"/>
+  <rect x="12" y="12" width="496" height="156" rx="10" fill="#132751" stroke="#466db3"/>
+  <circle cx="212" cy="90" r="20" fill="#8ef6d4"/>
+  <circle cx="278" cy="90" r="16" fill="#7cc8ff"/>
+  <path d="M238 90 L260 90" stroke="#d7f6ff" stroke-width="5"/>
+  <path d="M290 90 L350 90" stroke="#d7f6ff" stroke-width="4"/>
+  <polygon points="350,90 336,83 336,97" fill="#d7f6ff"/>
+  <text x="30" y="34" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Drone contact pushes parcels away</text>
+</svg>

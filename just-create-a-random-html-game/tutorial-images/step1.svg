@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180">
+  <rect width="520" height="180" fill="#101d3a"/>
+  <rect x="12" y="12" width="496" height="156" rx="10" fill="#132751" stroke="#466db3"/>
+  <path d="M74 124 C150 30, 270 150, 360 68 S464 116, 474 62" fill="none" stroke="#8fe7ff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="74" cy="124" r="8" fill="#8ef6d4"/>
+  <circle cx="474" cy="62" r="8" fill="#ffd166"/>
+  <text x="30" y="34" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Draw a route across the arena</text>
+</svg>

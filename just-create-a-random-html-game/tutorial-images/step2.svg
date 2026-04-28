@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180">
+  <rect width="520" height="180" fill="#101d3a"/>
+  <rect x="12" y="12" width="496" height="156" rx="10" fill="#132751" stroke="#466db3"/>
+  <circle cx="260" cy="92" r="24" fill="#8ef6d4"/>
+  <path d="M70 120 L150 120 L150 70 L250 70" fill="none" stroke="#8fe7ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M260 70 L350 70 L350 130 L450 130" fill="none" stroke="#8fe7ff" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+  <text x="30" y="34" fill="#d9e8ff" font-size="16" font-family="Trebuchet MS">Every beat, the drone replays the latest route</text>
+</svg>

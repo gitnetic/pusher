@@ -1,0 +1,894 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrono Courier Drift</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #141d36;
+      --ink: #eef4ff;
+      --muted: #9fb0d4;
+      --danger: #ff6b6b;
+      --accent: #8ef6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 20%, #25345f 0%, transparent 40%),
+        radial-gradient(circle at 80% 0%, #1d2a4f 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      padding: 16px;
+    }
+
+    .frame {
+      position: relative;
+      width: min(980px, 100%);
+      border: 2px solid #30406f;
+      border-radius: 18px;
+      background: rgba(5, 10, 24, 0.8);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      backdrop-filter: blur(3px);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #23355f;
+      background: linear-gradient(90deg, rgba(30, 45, 85, 0.55), rgba(14, 22, 45, 0.2));
+    }
+
+    .hud-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .stat {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .stat strong {
+      color: var(--ink);
+      margin-left: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: radial-gradient(circle at center, #131e3f 0%, #0a1228 70%);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .menu-toggle {
+      margin-top: 0;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      background: linear-gradient(120deg, #9bc4ff, #7be8cf);
+      flex-shrink: 0;
+    }
+
+    .menu-panel {
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      width: min(280px, calc(100% - 24px));
+      border: 1px solid #4369b2;
+      border-radius: 12px;
+      background: rgba(10, 20, 44, 0.92);
+      padding: 12px;
+      z-index: 8;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .menu-panel.hidden {
+      display: none;
+    }
+
+    .menu-title {
+      font-size: 0.9rem;
+      color: #c6dbff;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: #e4eeff;
+      margin: 8px 0;
+    }
+
+    .menu-row input {
+      transform: scale(1.15);
+      accent-color: #7ce3ff;
+    }
+
+    .menu-note {
+      font-size: 0.8rem;
+      color: #a5badf;
+      line-height: 1.35;
+      margin-top: 8px;
+    }
+
+    .menu-link {
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #a8c8ff, #85f1d2);
+      color: #081227;
+    }
+
+    .tutorial {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(560px, calc(100% - 24px));
+      border: 1px solid #4a73c1;
+      border-radius: 14px;
+      background: rgba(10, 20, 44, 0.96);
+      padding: 14px;
+      z-index: 5;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    .tutorial.hidden {
+      display: none;
+    }
+
+    .tutorial h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: #d9e8ff;
+    }
+
+    .tutorial-step {
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: #c9dcff;
+      min-height: 78px;
+      margin-top: 8px;
+    }
+
+    .tutorial-image {
+      width: 100%;
+      border: 1px solid #3a5f9f;
+      border-radius: 10px;
+      background: rgba(13, 25, 50, 0.85);
+      display: block;
+    }
+
+    .tutorial-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tutorial-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      margin-top: 0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #a9d7ff, #8be8d4);
+    }
+
+    .mini-btn.alt {
+      background: linear-gradient(120deg, #8ca2d3, #7593c9);
+      color: #ecf4ff;
+    }
+
+    .mini-btn:disabled {
+      filter: grayscale(0.45);
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .tutorial-index {
+      font-size: 0.8rem;
+      color: #a7bde4;
+    }
+
+    .bottom {
+      padding: 12px 16px 16px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.95rem;
+      border-top: 1px solid #23355f;
+    }
+
+    .bottom b {
+      color: var(--ink);
+    }
+
+    .pill {
+      display: inline-block;
+      border: 1px solid #34508d;
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-right: 6px;
+      margin-top: 4px;
+      color: #cde0ff;
+      font-size: 0.85rem;
+      background: rgba(50, 76, 133, 0.25);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(4, 8, 20, 0.65);
+      text-align: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .panel {
+      max-width: 600px;
+      border: 1px solid #4165af;
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(20, 34, 67, 0.82);
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      color: var(--ink);
+      font-size: 1.4rem;
+    }
+
+    .panel p {
+      margin: 0;
+      color: #d8e3ff;
+      line-height: 1.45;
+    }
+
+    button {
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      background: linear-gradient(120deg, #6deec8, #5ebdff);
+      color: #081227;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top">
+      <div class="hud-left">
+        <div class="title">Chrono Courier Drift</div>
+        <div class="stat">Score<strong id="score">0</strong></div>
+        <div class="stat">Overload<strong id="overload">0 / 7</strong></div>
+        <div class="stat">Beat<strong id="beat">1</strong></div>
+        <div class="stat">Replay In<strong id="timer">3.0s</strong></div>
+      </div>
+      <button id="menuBtn" class="menu-toggle" type="button">Menu</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="600"></canvas>
+      <div id="menuPanel" class="menu-panel hidden">
+        <div class="menu-title">Gameplay Options</div>
+        <label class="menu-row">
+          <input id="overloadToggle" type="checkbox" checked />
+          Overload enabled
+        </label>
+        <label class="menu-row">
+          <input id="colorShiftToggle" type="checkbox" checked />
+          Parcel color shift enabled
+        </label>
+        <div class="menu-note">
+          Changes apply immediately and stay active until you refresh the page.
+        </div>
+        <button id="tutorialBtn" class="menu-link" type="button">Open Tutorial</button>
+      </div>
+      <div id="tutorialPanel" class="tutorial hidden">
+        <h3>Courier Tutorial</h3>
+        <img id="tutorialImage" class="tutorial-image" src="" alt="Tutorial illustration" />
+        <div id="tutorialStep" class="tutorial-step"></div>
+        <div class="tutorial-controls">
+          <div id="tutorialIndex" class="tutorial-index"></div>
+          <div class="tutorial-buttons">
+            <button id="tutorialPrev" class="mini-btn alt" type="button">Back</button>
+            <button id="tutorialNext" class="mini-btn" type="button">Next</button>
+            <button id="tutorialClose" class="mini-btn alt" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+      <div id="overlay" class="overlay show">
+        <div class="panel">
+          <h2>Draw Time, Don’t Drive It</h2>
+          <p>
+            Hold and drag to sketch a motion glyph around the center beacon. Every 3 seconds,
+            a courier replays your glyph, pushing drifting parcels. Deliver parcels into portals
+            when their colors match. Miss too many and the mailstream overloads.
+          </p>
+          <button id="startBtn">Start Shift</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <span class="pill">Mouse / Touch: draw glyph</span>
+      <span class="pill">R: restart after game over</span>
+      <div style="margin-top:8px">
+        <b>Random concept:</b> You choreograph movement in advance, then watch your own path become a periodic robot ritual.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const overloadEl = document.getElementById("overload");
+    const beatEl = document.getElementById("beat");
+    const timerEl = document.getElementById("timer");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const menuPanel = document.getElementById("menuPanel");
+    const overloadToggle = document.getElementById("overloadToggle");
+    const colorShiftToggle = document.getElementById("colorShiftToggle");
+    const tutorialBtn = document.getElementById("tutorialBtn");
+    const tutorialPanel = document.getElementById("tutorialPanel");
+    const tutorialImageEl = document.getElementById("tutorialImage");
+    const tutorialStepEl = document.getElementById("tutorialStep");
+    const tutorialIndexEl = document.getElementById("tutorialIndex");
+    const tutorialPrev = document.getElementById("tutorialPrev");
+    const tutorialNext = document.getElementById("tutorialNext");
+    const tutorialClose = document.getElementById("tutorialClose");
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const center = { x: W / 2, y: H / 2 };
+
+    const colors = [
+      { id: 0, name: "mint", hex: "#74f2ce" },
+      { id: 1, name: "sun", hex: "#ffd166" },
+      { id: 2, name: "rose", hex: "#ff7b93" },
+      { id: 3, name: "sky", hex: "#7cc8ff" }
+    ];
+
+    const portals = [
+      { x: 95, y: 95, colorId: 0 },
+      { x: W - 95, y: 95, colorId: 1 },
+      { x: W - 95, y: H - 95, colorId: 2 },
+      { x: 95, y: H - 95, colorId: 3 }
+    ];
+
+    let parcels = [];
+    let score = 0;
+    let overload = 0;
+    let beat = 1;
+    let running = false;
+    let gameOver = false;
+    let overloadEnabled = true;
+    let colorShiftEnabled = true;
+    let tutorialIndex = 0;
+
+    const tutorialSteps = [
+      {
+        text: "1) Draw your route: Hold mouse or touch and drag anywhere on the arena. This line is the route the drone will replay.",
+        image: "tutorial-images/step1.svg"
+      },
+      {
+        text: "2) Replay timing: Watch 'Replay In'. Every 3 seconds, the drone follows your most recent route automatically.",
+        image: "tutorial-images/step2.svg"
+      },
+      {
+        text: "3) Push parcels: The drone does not collect parcels. It bumps them with force, so route shape matters more than speed.",
+        image: "tutorial-images/step3.svg"
+      },
+      {
+        text: "4) Match colors: A parcel only scores when it touches a portal with the same color.",
+        image: "tutorial-images/step4.svg"
+      },
+      {
+        text: "5) Color shift option: If color shift is ON, parcel colors change over time. If OFF, each parcel keeps one color.",
+        image: "tutorial-images/step5.svg"
+      },
+      {
+        text: "6) Overload option: If overload is ON, expired parcels fill the overload meter. If OFF, no overload game-over happens.",
+        image: "tutorial-images/step6.svg"
+      }
+    ];
+
+    const beatLength = 3.0;
+    const replayLength = 2.2;
+    let beatClock = beatLength;
+
+    let drawing = false;
+    let currentGlyph = [];
+    let activeGlyph = [];
+
+    const drone = {
+      x: center.x,
+      y: center.y,
+      r: 12,
+      active: false,
+      t: 0
+    };
+
+    function resetGame() {
+      parcels = [];
+      score = 0;
+      overload = 0;
+      beat = 1;
+      beatClock = beatLength;
+      currentGlyph = [];
+      activeGlyph = [];
+      drone.active = false;
+      drone.t = 0;
+      gameOver = false;
+
+      for (let i = 0; i < 7; i++) spawnParcel(true);
+      updateHud();
+    }
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function spawnParcel(initial = false) {
+      const side = Math.floor(Math.random() * 4);
+      let x = 0;
+      let y = 0;
+      if (side === 0) { x = rand(30, W - 30); y = 20; }
+      if (side === 1) { x = W - 20; y = rand(30, H - 30); }
+      if (side === 2) { x = rand(30, W - 30); y = H - 20; }
+      if (side === 3) { x = 20; y = rand(30, H - 30); }
+
+      parcels.push({
+        x,
+        y,
+        vx: rand(-35, 35),
+        vy: rand(-35, 35),
+        r: rand(10, 14),
+        life: initial ? rand(0, 6) : 0,
+        colorPhase: Math.floor(rand(0, colors.length))
+      });
+    }
+
+    function parcelColorId(parcel) {
+      if (!colorShiftEnabled) return parcel.colorPhase;
+      return (Math.floor(parcel.life / 3) + parcel.colorPhase) % colors.length;
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      overloadEl.textContent = overloadEnabled ? `${overload} / 7` : "OFF";
+      beatEl.textContent = beat;
+      timerEl.textContent = `${beatClock.toFixed(1)}s`;
+      overloadEl.style.color = overloadEnabled && overload >= 5 ? "#ff9aa7" : "#e8efff";
+    }
+
+    function readPointer(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const isTouch = ev.touches && ev.touches[0];
+      const px = isTouch ? ev.touches[0].clientX : ev.clientX;
+      const py = isTouch ? ev.touches[0].clientY : ev.clientY;
+      return {
+        x: ((px - rect.left) / rect.width) * W,
+        y: ((py - rect.top) / rect.height) * H
+      };
+    }
+
+    function beginDraw(ev) {
+      if (!running || gameOver) return;
+      drawing = true;
+      currentGlyph = [];
+      addGlyphPoint(readPointer(ev));
+      ev.preventDefault();
+    }
+
+    function moveDraw(ev) {
+      if (!drawing || !running || gameOver) return;
+      addGlyphPoint(readPointer(ev));
+      ev.preventDefault();
+    }
+
+    function endDraw(ev) {
+      if (!running) return;
+      drawing = false;
+      ev.preventDefault();
+    }
+
+    function addGlyphPoint(p) {
+      const x = clamp(p.x, 0, W);
+      const y = clamp(p.y, 0, H);
+
+      const last = currentGlyph[currentGlyph.length - 1];
+      if (!last || Math.hypot(x - last.x, y - last.y) > 6) {
+        currentGlyph.push({ x, y });
+      }
+      if (currentGlyph.length > 130) currentGlyph.shift();
+    }
+
+    function startReplay() {
+      if (currentGlyph.length >= 3) {
+        activeGlyph = currentGlyph.map(p => ({ x: p.x, y: p.y }));
+      }
+
+      if (activeGlyph.length >= 3) {
+        drone.active = true;
+        drone.t = 0;
+        drone.x = activeGlyph[0].x;
+        drone.y = activeGlyph[0].y;
+      }
+    }
+
+    function updateDrone(dt) {
+      if (!drone.active || activeGlyph.length < 3) return;
+
+      drone.t += dt;
+      const progress = clamp(drone.t / replayLength, 0, 1);
+      const idxFloat = progress * (activeGlyph.length - 1);
+      const i = Math.floor(idxFloat);
+      const j = Math.min(i + 1, activeGlyph.length - 1);
+      const t = idxFloat - i;
+      drone.x = activeGlyph[i].x * (1 - t) + activeGlyph[j].x * t;
+      drone.y = activeGlyph[i].y * (1 - t) + activeGlyph[j].y * t;
+
+      const pushRadius = 56;
+      for (const p of parcels) {
+        const dx = p.x - drone.x;
+        const dy = p.y - drone.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 1 && d < pushRadius + p.r) {
+          const force = (1 - d / (pushRadius + p.r)) * 220;
+          p.vx += (dx / d) * force * dt;
+          p.vy += (dy / d) * force * dt;
+        }
+      }
+
+      if (drone.t >= replayLength) {
+        drone.active = false;
+      }
+    }
+
+    function updateParcels(dt) {
+      for (const p of parcels) {
+        p.life += dt;
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.8; }
+        if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.8; }
+        if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * 0.8; }
+        if (p.y > H - p.r) { p.y = H - p.r; p.vy = -Math.abs(p.vy) * 0.8; }
+      }
+      collideParcels();
+
+      const remaining = [];
+      for (const p of parcels) {
+        const cid = parcelColorId(p);
+        let delivered = false;
+
+        for (const portal of portals) {
+          const dx = p.x - portal.x;
+          const dy = p.y - portal.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 26 && cid === portal.colorId) {
+            score += 10;
+            delivered = true;
+            break;
+          }
+        }
+
+        if (!delivered) {
+          if (p.life > 16) {
+            if (overloadEnabled) {
+              overload += 1;
+            } else {
+              remaining.push(p);
+            }
+          } else {
+            remaining.push(p);
+          }
+        }
+      }
+      parcels = remaining;
+
+      while (parcels.length < 7) spawnParcel();
+      if (Math.random() < 0.0045 * Math.min(1.8, 1 + beat * 0.05)) spawnParcel();
+
+      if (overloadEnabled && overload >= 7) {
+        gameOver = true;
+        running = false;
+        overlay.classList.add("show");
+        overlay.querySelector("h2").textContent = "Mailstream Overloaded";
+        overlay.querySelector("p").textContent = `Final score: ${score}. Press R or tap restart for another strange shift.`;
+        startBtn.textContent = "Restart Shift";
+      }
+    }
+
+    function collideParcels() {
+      const restitution = 0.86;
+      for (let i = 0; i < parcels.length; i++) {
+        for (let j = i + 1; j < parcels.length; j++) {
+          const a = parcels[i];
+          const b = parcels[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let distSq = dx * dx + dy * dy;
+
+          if (distSq < 0.0001) {
+            dx = (Math.random() - 0.5) * 0.1;
+            dy = (Math.random() - 0.5) * 0.1;
+            distSq = dx * dx + dy * dy;
+          }
+
+          const minDist = a.r + b.r;
+          if (distSq >= minDist * minDist) continue;
+
+          const dist = Math.sqrt(distSq);
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = minDist - dist;
+
+          a.x -= nx * overlap * 0.5;
+          a.y -= ny * overlap * 0.5;
+          b.x += nx * overlap * 0.5;
+          b.y += ny * overlap * 0.5;
+
+          const rvx = b.vx - a.vx;
+          const rvy = b.vy - a.vy;
+          const relativeNormalSpeed = rvx * nx + rvy * ny;
+          if (relativeNormalSpeed >= 0) continue;
+
+          const impulse = (-(1 + restitution) * relativeNormalSpeed) / 2;
+          a.vx -= impulse * nx;
+          a.vy -= impulse * ny;
+          b.vx += impulse * nx;
+          b.vy += impulse * ny;
+        }
+      }
+    }
+
+    function drawPortal(portal) {
+      const color = colors[portal.colorId].hex;
+      ctx.beginPath();
+      ctx.arc(portal.x, portal.y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(8, 16, 35, 0.65)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(portal.x, portal.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawGlyph(points, alpha, lineW) {
+      if (points.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.strokeStyle = `rgba(167, 222, 255, ${alpha})`;
+      ctx.lineWidth = lineW;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      const ring = 120;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, ring, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(110, 150, 230, 0.24)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      for (const portal of portals) drawPortal(portal);
+
+      drawGlyph(activeGlyph, 0.25, 8);
+      drawGlyph(currentGlyph, 0.65, 4);
+
+      for (const p of parcels) {
+        const c = colors[parcelColorId(p)].hex;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = c;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(220, 235, 255, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      if (drone.active) {
+        ctx.beginPath();
+        ctx.arc(drone.x, drone.y, drone.r + 14, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(137, 255, 216, 0.15)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(drone.x, drone.y, drone.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#8ef6d4";
+        ctx.fill();
+      }
+
+      const pulse = 8 + Math.sin(performance.now() * 0.004) * 2;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = "#c6deff";
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(210, 225, 255, 0.85)";
+      ctx.font = "13px Trebuchet MS";
+      ctx.fillText("Center Beacon", center.x - 42, center.y + 28);
+    }
+
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+
+      if (running && !gameOver) {
+        beatClock -= dt;
+        if (beatClock <= 0) {
+          startReplay();
+          beatClock += beatLength;
+          beat += 1;
+        }
+
+        updateDrone(dt);
+        updateParcels(dt);
+        updateHud();
+      }
+
+      render();
+      requestAnimationFrame(tick);
+    }
+
+    canvas.addEventListener("mousedown", beginDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    canvas.addEventListener("touchstart", beginDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw, { passive: false });
+
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key.toLowerCase() === "r") {
+        overlay.classList.remove("show");
+        running = true;
+        resetGame();
+      }
+    });
+
+    startBtn.addEventListener("click", () => {
+      overlay.classList.remove("show");
+      running = true;
+      resetGame();
+    });
+
+    menuBtn.addEventListener("click", () => {
+      menuPanel.classList.toggle("hidden");
+    });
+
+    overloadToggle.addEventListener("change", () => {
+      overloadEnabled = overloadToggle.checked;
+      updateHud();
+    });
+
+    colorShiftToggle.addEventListener("change", () => {
+      colorShiftEnabled = colorShiftToggle.checked;
+    });
+
+    function renderTutorial() {
+      const step = tutorialSteps[tutorialIndex];
+      tutorialStepEl.textContent = step.text;
+      tutorialImageEl.src = step.image;
+      tutorialIndexEl.textContent = `Step ${tutorialIndex + 1} / ${tutorialSteps.length}`;
+      tutorialPrev.disabled = tutorialIndex === 0;
+      tutorialNext.disabled = tutorialIndex === tutorialSteps.length - 1;
+    }
+
+    tutorialBtn.addEventListener("click", () => {
+      tutorialIndex = 0;
+      renderTutorial();
+      tutorialPanel.classList.remove("hidden");
+      menuPanel.classList.add("hidden");
+    });
+
+    tutorialPrev.addEventListener("click", () => {
+      if (tutorialIndex > 0) {
+        tutorialIndex -= 1;
+        renderTutorial();
+      }
+    });
+
+    tutorialNext.addEventListener("click", () => {
+      if (tutorialIndex < tutorialSteps.length - 1) {
+        tutorialIndex += 1;
+        renderTutorial();
+      }
+    });
+
+    tutorialClose.addEventListener("click", () => {
+      tutorialPanel.classList.add("hidden");
+    });
+
+    render();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
